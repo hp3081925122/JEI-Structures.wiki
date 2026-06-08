@@ -10,9 +10,9 @@ JEI Structures lets you view blocks, mobs, loot tables, container items, and spe
 
 `/jei_structures export` is suitable for normal players and modpack users. It generates the JEI index file from the current configs and data pack bindings, but it cannot fully detect hardcoded mobs or loot.
 
-`/jei_structures debug_capture_quick` 适合整合包作者和开发者。它会实际定位结构、逐个传送采集信息，因此几乎可以搜集所有生物和战利品信息，但耗时较长。
+`/jei_structures debug_capture_quick` 适合整合包作者和开发者。它会实际定位结构、逐个传送采集信息，因此几乎可以搜集所有生物和战利品信息，但耗时较长。之所以要这样做，是因为我的世界原版和很多模组里有太多硬编码生成的生物、随机生成方块调用的战利品表，其中大部分还是 BOSS 这类重要生物，单靠静态导出很难完整识别。
 
-`/jei_structures debug_capture_quick` is for modpack authors and developers. It actually locates structures and collects information one by one, so it can capture almost all mobs and loot information, but it takes a long time.
+`/jei_structures debug_capture_quick` is for modpack authors and developers. It actually locates structures and collects information one by one, so it can capture almost all mobs and loot information, but it takes a long time. This is necessary because vanilla Minecraft and many mods contain too many hardcoded mobs and loot tables called by randomly generated blocks, and many of them are important boss mobs that cannot be fully detected by static export alone.
 
 ## 推荐流程 / Recommended Workflow
 
