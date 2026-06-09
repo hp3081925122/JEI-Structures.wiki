@@ -100,13 +100,53 @@ data/<namespace>/reports/<run_id>/structure_loot_bindings/
 
 `<namespace>` can be your own data pack namespace, and `<run_id>` can keep the quick-generated name or be renamed to any valid folder name, such as `cataclysm_capture`.
 
-## 特殊信息 / Special Information
+## 数据包功能 / Data Pack Features
 
-### 特殊方块 / Special Blocks
+JEI Structures 支持用数据包补充、修正或隐藏结构信息。推荐整合包作者把最终要生效的信息放进数据包，而不是直接依赖 `config/jei_structures/reports/` 里的原始收集结果。
 
-如果想让某些方块优先显示为“特殊方块”，把它们加入：
+JEI Structures supports data packs for adding, correcting, or hiding structure information. Modpack authors should put final, active data into a data pack instead of relying directly on raw files under `config/jei_structures/reports/`.
 
-To make some blocks appear first as special blocks, add them to:
+### 1. 放入 quick 收集结果 / Using Quick Capture Results
+
+`debug_capture_quick` 输出的批次目录示例：
+
+Example quick capture output batch:
+
+```text
+config/jei_structures/reports/20260608_103829_480_7195/
+```
+
+如果你想让这一批结果生效，把需要的目录复制到数据包：
+
+To make that batch active, copy the needed folders into a data pack:
+
+```text
+data/<namespace>/reports/<run_id>/structure_to_mobs/
+data/<namespace>/reports/<run_id>/structure_loot_bindings/
+```
+
+`<run_id>` 可以继续使用自动生成的名字，也可以改成任意合法文件夹名，例如：
+
+`<run_id>` may keep the generated name or be renamed to any valid folder name, for example:
+
+```text
+data/my_pack/reports/cataclysm_capture/structure_to_mobs/
+data/my_pack/reports/cataclysm_capture/structure_loot_bindings/
+```
+
+放进数据包后，重新执行：
+
+After putting the files into a data pack, run:
+
+```mcfunction
+/jei_structures export
+```
+
+### 2. 特殊方块优先显示 / Special Display Blocks
+
+如果想让某些方块在 JEI 结构页中优先显示为“特殊方块”，把它们加入这个方块 tag：
+
+To make blocks appear first as special blocks on the JEI structure page, add them to this block tag:
 
 ```text
 data/jei_structures/tags/blocks/special_display_blocks.json
@@ -124,7 +164,11 @@ data/jei_structures/tags/blocks/special_display_blocks.json
 }
 ```
 
-### 特殊生物介绍 / Special Entity Info
+### 3. 特殊生物说明 / Special Entity Info
+
+如果某个结构里出现了这里绑定的生物，JEI 页面顶部会显示“特殊信息”。鼠标悬停刷怪蛋时会显示对应汉化键文本。
+
+If a structure contains an entity bound here, the JEI page will show it under Special Info. Hovering the spawn egg displays the translated note.
 
 路径 / Path:
 
@@ -132,7 +176,7 @@ data/jei_structures/tags/blocks/special_display_blocks.json
 data/<namespace>/structure_special_entities/<file_name>.json
 ```
 
-示例 / Example:
+单对象示例 / Single object example:
 
 ```json
 {
@@ -141,7 +185,26 @@ data/<namespace>/structure_special_entities/<file_name>.json
 }
 ```
 
-### 特殊方块介绍 / Special Block Info
+数组示例 / Array example:
+
+```json
+[
+  {
+    "entity_id": "minecraft:warden",
+    "translation_key": "jei_structures.special.minecraft.warden"
+  },
+  {
+    "entity_id": "minecraft:evoker",
+    "translation_key": "jei_structures.special.minecraft.evoker"
+  }
+]
+```
+
+### 4. 特殊方块说明 / Special Block Info
+
+如果某个结构里出现了这里绑定的特殊方块，JEI 页面顶部会显示“特殊信息”。鼠标悬停方块物品时会显示对应汉化键文本。
+
+If a structure contains a special block bound here, the JEI page will show it under Special Info. Hovering the block item displays the translated note.
 
 路径 / Path:
 
@@ -158,9 +221,101 @@ data/<namespace>/structure_special_blocks/<file_name>.json
 }
 ```
 
-这两类特殊介绍文件都支持单个对象或对象数组。
+这两类特殊说明文件都支持单个对象或对象数组。`translation_key` 对应的实际文本需要放在资源包或模组语言文件中。
 
-Both kinds of special info files support either a single object or an array of objects.
+Both special info directories support either a single object or an array of objects. The actual text for `translation_key` must be provided by a resource pack or mod language file.
+
+### 5. 黑名单 / Blacklists
+
+黑名单用于排除不想展示的信息。它在 `/jei_structures export` 生成缓存时生效，所以被排除内容不会出现在 JEI 页面，也不会参与 JEI 查配方/查用途索引。
+
+Blacklists hide unwanted information during `/jei_structures export`, so excluded entries will not appear in JEI and will not be used for JEI lookup indexing.
+
+路径 / Path:
+
+```text
+data/<namespace>/structure_blacklists/<file_name>.json
+```
+
+支持字段 / Supported fields:
+
+| 字段 / Field | 说明 / Description |
+| --- | --- |
+| `structure_id` | 只影响一个结构 / Applies to one structure |
+| `structure_ids` | 影响多个结构 / Applies to multiple structures |
+| `all_structures` | 为 `true` 时影响所有结构 / Applies to all structures when `true` |
+| `loot_tables` | 排除指定战利品表 / Excludes loot tables |
+| `blocks` | 排除特殊方块显示 / Excludes special display blocks |
+| `containers` | 排除指定方块对应的容器记录和容器存储物 / Excludes container records and stored items for these blocks |
+| `entities` | 排除指定结构生物、刷怪笼生物和对应生物掉落物 / Excludes structure mobs, spawner mobs, and their drops |
+
+指定结构示例 / Per-structure example:
+
+```json
+{
+  "structure_id": "minecraft:ancient_city",
+  "loot_tables": ["minecraft:chests/ancient_city"],
+  "containers": ["minecraft:chest"],
+  "blocks": ["minecraft:reinforced_deepslate"],
+  "entities": ["minecraft:warden"]
+}
+```
+
+多个结构示例 / Multiple structures example:
+
+```json
+{
+  "structure_ids": [
+    "minecraft:desert_pyramid",
+    "minecraft:jungle_pyramid"
+  ],
+  "containers": ["minecraft:chest"],
+  "loot_tables": ["minecraft:chests/desert_pyramid"]
+}
+```
+
+全局示例 / Global example:
+
+```json
+{
+  "all_structures": true,
+  "loot_tables": ["minecraft:chests/simple_dungeon"],
+  "containers": ["minecraft:barrel"],
+  "blocks": ["minecraft:spawner"],
+  "entities": ["minecraft:zombie"]
+}
+```
+
+黑名单文件也支持对象数组：
+
+Blacklist files also support arrays:
+
+```json
+[
+  {
+    "all_structures": true,
+    "entities": ["minecraft:zombie"]
+  },
+  {
+    "structure_id": "minecraft:ancient_city",
+    "entities": ["minecraft:warden"]
+  }
+]
+```
+
+说明 / Notes:
+
+- `blocks` 只控制“特殊方块”展示，不会删除容器内容。
+- `containers` 会删除对应方块的容器记录、容器存储物和容器战利品表。
+- `loot_tables` 只删除命中的战利品表及该表带来的物品，不会按物品 ID 删除其他来源产生的同名物品。
+- `entities` 会删除结构生物和对应生物掉落物。
+- 修改数据包后需要重新执行 `/jei_structures export`。
+
+- `blocks` only controls Special Blocks display and does not remove container contents.
+- `containers` removes container records, stored items, and container loot tables for matching blocks.
+- `loot_tables` removes matching loot tables and items coming from those tables, but does not remove same-item results from other sources.
+- `entities` removes structure mobs and their drops.
+- After changing data packs, run `/jei_structures export` again.
 
 ## 注意事项 / Notes
 
