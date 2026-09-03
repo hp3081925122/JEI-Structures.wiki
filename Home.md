@@ -6,9 +6,9 @@ JEI Structures lets you view blocks, mobs, loot tables, container items, and spe
 
 ## 快速结论 / Quick Summary
 
-`/jei_structures export` 适合普通玩家和整合包使用者。它会根据当前配置和数据包里的绑定信息生成 JEI 实际读取的索引文件，但无法完整识别硬编码生成的生物、战利品等内容。
+`/jei_structures export` 适合普通玩家和整合包使用者。它会根据当前配置、数据包绑定和 `config/jei_structures/exports/` 中的收集结果生成 JEI 实际读取的索引文件，但无法完整识别硬编码生成的生物、战利品等内容。
 
-`/jei_structures export` is suitable for normal players and modpack users. It generates the JEI index file from the current configs and data pack bindings, but it cannot fully detect hardcoded mobs or loot.
+`/jei_structures export` is suitable for normal players and modpack users. It generates the JEI index file from the current configs, data pack bindings, and captured results in `config/jei_structures/exports/`, but it cannot fully detect hardcoded mobs or loot.
 
 `/jei_structures debug_capture_quick` 适合整合包作者和开发者。它会实际定位结构、逐个传送采集信息，因此几乎可以搜集所有生物和战利品信息，但耗时较长。之所以要这样做，是因为我的世界原版和很多模组里有太多硬编码生成的生物、随机生成方块调用的战利品表，其中大部分还是 BOSS 这类重要生物，单靠静态导出很难完整识别。
 
@@ -73,6 +73,10 @@ After collection finishes, run:
 
 This will generate a more complete `structure_index.json`.
 
+`export` 会自动创建 `config/jei_structures/exports/`。修改或替换 `exports` 中的报告后，必须重新执行 `/jei_structures export`；支持 EMI 的版本由 JEI 和 EMI 共用同一份结构缓存，客户端通常需要重启才能看到新增信息。
+
+`export` creates `config/jei_structures/exports/` automatically. After modifying or replacing reports in `exports`, run `/jei_structures export` again. Versions with EMI support share this structure cache between JEI and EMI, and the client usually needs to restart before new information appears.
+
 ## 收集结果位置 / Collection Output
 
 `debug_capture_quick` 的原始结果保存在：
@@ -87,13 +91,13 @@ config/jei_structures/reports/
 
 These files are only raw collection results and are not used directly in the final export.
 
-如果要让收集结果生效，需要把对应批次复制到数据包中：
+如果要让收集结果生效，需要手动把对应批次复制到配置目录的 `exports` 导入目录：
 
-If you want the collection results to take effect, copy the corresponding batch into a data pack:
+If you want the collection results to take effect, manually copy the corresponding batch into the `exports` import directory under the config folder:
 
 ```text
-data/<namespace>/reports/<run_id>/structure_to_mobs/
-data/<namespace>/reports/<run_id>/structure_loot_bindings/
+config/jei_structures/exports/<run_id>/structure_to_mobs/
+config/jei_structures/exports/<run_id>/structure_loot_bindings/
 ```
 
 `<namespace>` 可以换成你自己的数据包命名空间，`<run_id>` 可以保留 quick 自动生成的名字，也可以改成任意合法文件夹名，例如 `cataclysm_capture`。
@@ -102,9 +106,9 @@ data/<namespace>/reports/<run_id>/structure_loot_bindings/
 
 ## 数据包功能 / Data Pack Features
 
-JEI Structures 支持用数据包补充、修正或隐藏结构信息。推荐整合包作者把最终要生效的信息放进数据包，而不是直接依赖 `config/jei_structures/reports/` 里的原始收集结果。
+JEI Structures 支持用数据包和 `exports` 导入目录补充、修正或隐藏结构信息。推荐整合包作者把最终要生效的信息放进数据包或 `config/jei_structures/exports/`，而不是直接依赖 `config/jei_structures/reports/` 里的原始收集结果。
 
-JEI Structures supports data packs for adding, correcting, or hiding structure information. Modpack authors should put final, active data into a data pack instead of relying directly on raw files under `config/jei_structures/reports/`.
+JEI Structures supports data packs and the `exports` import directory for adding, correcting, or hiding structure information. Modpack authors should put final, active data into a data pack or `config/jei_structures/exports/` instead of relying directly on raw files under `config/jei_structures/reports/`.
 
 ### 1. 放入 quick 收集结果 / Using Quick Capture Results
 
@@ -116,13 +120,13 @@ Example quick capture output batch:
 config/jei_structures/reports/20260608_103829_480_7195/
 ```
 
-如果你想让这一批结果生效，把需要的目录复制到数据包：
+如果你想让这一批结果生效，把需要的目录复制到 `exports`：
 
-To make that batch active, copy the needed folders into a data pack:
+To make that batch active, copy the needed folders into `exports`:
 
 ```text
-data/<namespace>/reports/<run_id>/structure_to_mobs/
-data/<namespace>/reports/<run_id>/structure_loot_bindings/
+config/jei_structures/exports/<run_id>/structure_to_mobs/
+config/jei_structures/exports/<run_id>/structure_loot_bindings/
 ```
 
 `<run_id>` 可以继续使用自动生成的名字，也可以改成任意合法文件夹名，例如：
@@ -130,17 +134,21 @@ data/<namespace>/reports/<run_id>/structure_loot_bindings/
 `<run_id>` may keep the generated name or be renamed to any valid folder name, for example:
 
 ```text
-data/my_pack/reports/cataclysm_capture/structure_to_mobs/
-data/my_pack/reports/cataclysm_capture/structure_loot_bindings/
+config/jei_structures/exports/cataclysm_capture/structure_to_mobs/
+config/jei_structures/exports/cataclysm_capture/structure_loot_bindings/
 ```
 
-放进数据包后，重新执行：
+放进 `exports` 后，重新执行：
 
-After putting the files into a data pack, run:
+After putting the files into `exports`, run:
 
 ```mcfunction
 /jei_structures export
 ```
+
+也支持不带批次目录，直接把 JSON 放在 `config/jei_structures/exports/structure_to_mobs/` 或 `config/jei_structures/exports/structure_loot_bindings/` 下。导出器只识别这两个目录中的 JSON，会忽略 `failed_structures.json` 和其他无关文件；多个批次会稳定去重并补充合并。
+
+You may also omit the batch directory and put JSON files directly under `config/jei_structures/exports/structure_to_mobs/` or `config/jei_structures/exports/structure_loot_bindings/`. The exporter only recognizes JSON files under these two directories, ignores `failed_structures.json` and unrelated files, and stably deduplicates and supplements multiple batches.
 
 ### 2. 特殊方块优先显示 / Special Display Blocks
 
