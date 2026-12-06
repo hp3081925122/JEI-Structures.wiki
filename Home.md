@@ -14,7 +14,7 @@ Run in a separate test world with cheats enabled (enter twice to confirm the saf
 
 (Equivalent to `/jei_structures capture all`)
 
-`/jei_structures capture` reuses a small simulated arena per dimension to place structures, scan containers / spawners / vaults, and run local wake probing to detect delayed or proximity-triggered bosses. When finished or stopped, it **automatically merges all batches and exports** the compressed index to:
+`/jei_structures capture` reuses a small simulated arena per dimension to place structures, scan containers / spawners / vaults, and run local wake probing to detect delayed or proximity-triggered bosses. In a Minecraft 1.20.1 Forge environment, capturing 500 structures takes only about 4 minutes. When finished or stopped, it **automatically merges all batches and exports** the compressed index to:
 
 ```text
 config/jei_structures/structure_index.cache
@@ -152,7 +152,7 @@ JEI Structures 可直接在 **JEI** 中查询每个结构的**生成群系与维
 
 （等价于 `/jei_structures capture all`）
 
-`/jei_structures capture` 会在每个维度复用小型模拟试验场完成结构放置、容器 / 刷怪笼 / 宝库扫描与局部唤醒探测（支持延迟或靠近触发的 Boss）。完成或停止后会**自动合并所有批次并导出**最终压缩缓存：
+`/jei_structures capture` 会在每个维度复用小型模拟试验场完成结构放置、容器 / 刷怪笼 / 宝库扫描与局部唤醒探测（支持延迟或靠近触发的 Boss）；在 Minecraft 1.20.1 Forge 环境下，采集 500 个结构信息仅需约 4 分钟。完成或停止后会**自动合并所有批次并导出**最终压缩缓存：
 
 ```text
 config/jei_structures/structure_index.cache
